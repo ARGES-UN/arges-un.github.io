@@ -23,51 +23,46 @@ function scrollToMemberFromHash() {
  *               cambien en cascada (persona 1, luego persona 2, ...).
  * Ambos se pueden ajustar aquí sin tocar nada más.
  */
+/** Rotación escalonada: en cada paso cambia una sola tarjeta. */
 function initMemberSliders() {
-  // Un solo reloj para todo el equipo: en cada golpe avanza UNA tarjeta y
-  // le pasa el turno a la siguiente. Así nunca coinciden dos cambios.
   const PASO = 2000; // ms entre un cambio y el siguiente
+  const celular = window.matchMedia('(max-width: 560px)');
 
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  // En celular las dos fotos se ven a la vez (collage), así que no hay
-  // nada que rotar y no vale la pena mantener un temporizador corriendo.
-  if (window.matchMedia('(max-width: 560px)').matches) return;
-  
   const tarjetas = Array.from(document.querySelectorAll('[data-member-slider]'))
     .map((galeria) => {
-      const fotos = galeria.querySelectorAll('.member-slide');
+      const fotos = Array.from(galeria.querySelectorAll('img.member-slide'));
       const puntos = galeria.querySelectorAll('.member-dots span');
-      if (fotos.length < 2) return null; // con una sola foto no hay nada que rotar
+      let actual = 0;   // computador: rotan todas
+      let derecha = 1;  // celular: rotan de la segunda en adelante
 
-      let actual = 0;
-      return function avanzar() {
-        actual = (actual + 1) % fotos.length;
-        fotos.forEach((f, k) => f.classList.toggle('is-active', k === actual));
-        puntos.forEach((p, k) => p.classList.toggle('is-active', k === actual));
+      // En celular, a la derecha empieza visible solo la segunda
+      fotos.forEach((f, k) => f.classList.toggle('is-hidden', k > 1));
+
+      return {
+        puedeRotar: () => fotos.length > (celular.matches ? 2 : 1),
+        avanzar() {
+          if (celular.matches) {
+            derecha = derecha === fotos.length - 1 ? 1 : derecha + 1;
+            fotos.forEach((f, k) => f.classList.toggle('is-hidden', k > 0 && k !== derecha));
+          } else {
+            actual = (actual + 1) % fotos.length;
+            fotos.forEach((f, k) => f.classList.toggle('is-active', k === actual));
+            puntos.forEach((p, k) => p.classList.toggle('is-active', k === actual));
+          }
+        }
       };
-    })
-    .filter(Boolean);
+    });
 
-  if (!tarjetas.length) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
   let turno = 0;
-  let reloj = null;
-
-  function tic() {
-    tarjetas[turno]();
-    turno = (turno + 1) % tarjetas.length;
-  }
-
-  function arrancar() { if (!reloj) reloj = setInterval(tic, PASO); }
-  function parar() { clearInterval(reloj); reloj = null; }
-
-  arrancar();
-
-  // Un único listener (antes había uno por tarjeta, y al volver a la
-  // pestaña las reiniciaba todas a la vez, sincronizándolas).
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) parar(); else arrancar();
-  });
+  setInterval(() => {
+    if (document.hidden) return;
+    const activas = tarjetas.filter((t) => t.puedeRotar());
+    if (!activas.length) return;
+    activas[turno % activas.length].avanzar();
+    turno++;
+  }, PASO);
 }
 
 window.addEventListener('load', scrollToMemberFromHash);

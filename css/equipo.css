@@ -219,43 +219,53 @@
 }
 .director-photo .member-slide.is-active { opacity: 1; }
 
-/* ── COLLAGE EN CELULAR ──
-   En pantallas pequeñas no rota nada: se muestran las dos fotos a la
-   vez, una al lado de la otra. Además de simplificar, cada celda queda
-   vertical y `cover` pasa a recortar por los lados en vez de por arriba,
-   con lo que las caras dejan de cortarse. */
+/* ── COLLAGE EN CELULAR ── */
 @media (max-width: 560px) {
-  .member-photo {
-    aspect-ratio: auto;                  /* anula el 1/1 heredado */
-    height: clamp(150px, 46vw, 240px);   /* ← el alto de la foto */
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 100%;            /* la fila NO se estira con la imagen */
-    gap: 2px;
-    overflow: hidden;
-  }
-  .member-photo .member-slide {
-    position: static;
-    opacity: 1;
-    transform: none;
-    width: 100%;
-    height: 100%;
-    min-width: 0;                        /* deja que la celda se encoja */
-    min-height: 0;
-  }
-  .member-dots { display: none; }
-
+  .member-photo,
   .director-photo {
     aspect-ratio: auto;
-    height: clamp(160px, 40vw, 220px);
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 100%;
     gap: 2px;
     overflow: hidden;
   }
+  .member-photo   { height: clamp(150px, 46vw, 240px); }
+  .director-photo { height: clamp(160px, 40vw, 220px); }
+
+  .member-photo .member-slide,
   .director-photo .member-slide {
-    position: static; opacity: 1; width: 100%; height: 100%;
-    min-width: 0; min-height: 0;
+    position: static;
+    opacity: 1;
+    transform: none;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
   }
+  .member-dots { display: none; }
+
+  /* Primera a la izquierda; las demás comparten la derecha */
+  .member-photo img.member-slide:nth-of-type(1),
+  .director-photo img.member-slide:nth-of-type(1) { grid-area: 1 / 1; }
+  .member-photo img.member-slide:nth-of-type(n+2),
+  .director-photo img.member-slide:nth-of-type(n+2) { grid-area: 1 / 2; }
+  .member-photo img.member-slide.is-hidden,
+  .director-photo img.member-slide.is-hidden { opacity: 0; }
+
+  /* Una sola foto: centrada y del mismo tamaño */
+  .member-photo img.member-slide:only-of-type,
+  .director-photo img.member-slide:only-of-type {
+    grid-column: 1 / -1;
+    width: calc(50% - 1px);
+    justify-self: center;
+  }
+}
+
+/* ── MALLA también en integrantes ── */
+.member-photo {
+  background:
+    linear-gradient(var(--border) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--border) 1px, transparent 1px) 0 0 / 24px 24px,
+    var(--bg-surface);
 }

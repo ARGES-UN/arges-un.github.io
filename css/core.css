@@ -787,3 +787,51 @@ h1, h2, h3, h4, .hero-subtitle { text-wrap: balance; }
 
 /* Palabras técnicas largas (nombres de proyecto, correos) nunca rompen el layout */
 h1, h2, h3, h4, .proyecto-nombre, .member-proyectos-list a, .descargable-name { overflow-wrap: anywhere; }
+
+/* ================= DECORACIÓN WAAM ================= */
+
+/* 1. Cordón que se suelda bajo el título */
+.page-header h1::after, .proyecto-hero h1::after {
+  content: ''; display: block; width: 220px; max-width: 60%; height: 5px;
+  margin-top: 12px; border-radius: 5px;
+  background: #5679c4;
+  animation: soldar 2.8s linear .3s both;
+}
+.proyecto-hero h1 { position: relative; }
+.page-header h1::before, .proyecto-hero h1::before {
+  content: ''; position: absolute; bottom: -4px; left: min(220px, 60%);
+  width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, #fff 25%, #ffd27a 50%, transparent 72%);
+  box-shadow: 0 0 14px 4px rgba(255,140,40,.6);
+  animation: antorcha 2.8s linear .3s both;
+}
+@keyframes soldar { from { width: 0; } }
+@keyframes antorcha { 0% { left: 0; opacity: 1; } 92% { opacity: 1; } 100% { opacity: 0; } }
+
+/* 3. Pie: columnas */
+.footer-cols { display: flex; flex-wrap: wrap; gap: 1.5rem 4rem; margin-bottom: 1.8rem; }
+.footer-cols h4 { font-size: 13px; margin-bottom: .5rem; }
+.footer-cols a, .footer-cols p { display: block; font-size: 13.5px; line-height: 1.9; }
+
+/* 4. Cultura: borde que se deposita y hexágono */
+@property --giro { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.valor-card { position: relative; }
+.valor-card::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 3px; pointer-events: none;
+  background:
+    conic-gradient(transparent calc(var(--giro) - 25deg), #ffb347 var(--giro), transparent 0),
+    conic-gradient(#5679c4 var(--giro), transparent 0);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: --giro 1.8s linear;
+}
+.valor-card:hover::after { --giro: 360deg; }
+.valor-card::before {
+  content: ''; position: absolute; left: 50%; top: calc(1.4rem - 15px);
+  width: 48px; height: 52px; margin-left: -24px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: rgba(47,107,255,.2);
+}
+.valor-card .valor-icon { position: relative; z-index: 1; margin-bottom: 1.4rem; }

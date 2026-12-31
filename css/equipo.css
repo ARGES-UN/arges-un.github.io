@@ -11,10 +11,7 @@
 }
 .director-card .glow { right: -60px; bottom: -60px; width: 280px; height: 280px; }
 .director-photo {
-  background:
-    linear-gradient(var(--border) 1px, transparent 1px) 0 0 / 28px 28px,
-    linear-gradient(90deg, var(--border) 1px, transparent 1px) 0 0 / 28px 28px,
-    var(--bg-card); display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--border); position: relative; overflow: hidden; }
+    background: var(--bg-card); display: flex; align-items: center; justify-content: center; border-right: 1px solid var(--border); position: relative; overflow: hidden; }
 .director-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .director-photo-placeholder { display: flex; flex-direction: column; align-items: center; gap: 10px; color: var(--text-faint); }
 .director-avatar {
@@ -260,12 +257,4 @@
     width: calc(50% - 1px);
     justify-self: center;
   }
-}
-
-/* ── MALLA también en integrantes ── */
-.member-photo {
-  background:
-    linear-gradient(var(--border) 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(90deg, var(--border) 1px, transparent 1px) 0 0 / 24px 24px,
-    var(--bg-surface);
 }
